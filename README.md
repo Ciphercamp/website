@@ -28,7 +28,7 @@ It is a plain static site: HTML, CSS and vanilla JavaScript. There is no framewo
 
 Common edits:
 
-- **Add the second co-founder.** In `index.html`, find `CO-FOUNDER CARD`, fill in the initials, name and one line, and remove the `<!--` and `-->` around it.
+- **Team cards.** The co-founder cards are in the `#about` section of `index.html` (`class="person"`). Copy one to add a person.
 - **Colours.** Change the variables at the top of `styles.css` (`--cobalt`, `--amber`, …). The dark theme sets its own values in two places, so keep both in sync.
 - **Loop step examples.** The text shown when someone clicks Learn, Guided lab, Fix-it tickets or On-call shift is in the `steps` list in `main.js`. The four little screens (quiz, checklist, ticket queue, pager) are in the `#loop-panel` part of `index.html`.
 - **Role picker.** The roles, their modules, example tickets and skills are in the `ROLES` array in `main.js`. Each role has a shareable link: `ciphercamp.com/#role-devops`, `#role-security`, `#role-cloud`, `#role-linux`, `#role-network`, `#role-helpdesk`. To add a role, add an entry to `ROLES` and a matching `<button role="tab" id="role-…">` in `index.html`.
