@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-IN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · CipherCamp</title>
+<meta name="description" content="This page doesn't exist. Head back to CipherCamp, hands-on IT labs for India.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1240e0">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.remove("no-js"); d.classList.add("js");
+    try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") d.setAttribute("data-theme", t); } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="CipherCamp home">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#1240e0"/><path d="M19.5 9.5a7 7 0 1 0 0 11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="18" y="13.5" width="6" height="3" rx="1.5" fill="#ffb21a"/></svg>
+      CipherCamp
+    </a>
+    <a class="btn btn-primary" href="/#waitlist">Join the waitlist</a>
+  </div>
+</header>
+
+<main class="hero band lost">
+  <div class="wrap">
+    <div>
+      <p class="code">404</p>
+      <h1>This page is broken. Not on purpose.</h1>
+      <p class="lede">The link may be old, or the address has a typo. The labs are back on the home page.</p>
+      <div class="term" role="img" aria-label="Terminal: curl returns 404 Not Found, and the suggested fix is to go back to the home page.">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>web01 · curl</span></div>
+        <div class="l"><span class="p">you@laptop$</span> curl -I ciphercamp.com/this-page</div>
+        <div class="l bad">HTTP/2 404 Not Found</div>
+        <div class="l ok">✓ Fix: go back to the home page</div>
+      </div>
+      <div class="cta">
+        <a class="btn main" href="/">Take me home <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

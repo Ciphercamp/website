@@ -1,0 +1,29 @@
+# Dependencies and tooling (the site itself needs none)
+node_modules/
+package.json
+package-lock.json
+
+# Test / scratch output
+*.report.html
+*.report.json
+lighthouse*/
+lh-*.json
+lh-*.html
+.lighthouseci/
+shots/
+shots*/
+screenshots/
+scratch/
+tmp/
+*.log
+
+# OS and editor junk
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+._*
+.vscode/
+.idea/
+*.swp
+*~
