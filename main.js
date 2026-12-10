@@ -5,7 +5,7 @@
 const FORM = { action: "", email: "", role: "", path: "" };
 
 /* =====================================================================
-   Mini-lab engine (pure logic, no DOM). Ticket #1042:
+   Mini-lab engine (pure logic, no DOM). Ticket TKT-2317:
    nginx won't start because line 12 of the site config says "servr_name".
    exec(cmd) returns { out: [line], clear?, editor?, solved? }
    A line is an array of [text, className] segments.
@@ -168,13 +168,13 @@ function createLab() {
     if (!m) return [bad("sed: -e expression #1, char 1: this demo only knows the s/old/new/ command")];
     const d = m[1]; const parts = m[2].split(d);
     if (parts.length < 3) return [bad("sed: -e expression #1, char " + expr.length + ": unterminated `s' command")];
-    const from = parts[0].replace(/\\(.)/g, "$1"); const to = parts[1].replace(/\\(.)/g, "$1"); const flags = parts.slice(2).join(d);
+    const from = parts[0].replace(/\\(.)/g, "$1"); const to = parts[1].replace(/\\(.)/g, "$1"); const mods = parts.slice(2).join(d);
     if (!from) return [bad("sed: -e expression #1: no previous regular expression")];
     if (!file) return [bad("sed: no input files")];
     const abs = resolve(file);
     const src = fileLines(abs);
     if (!src) return [bad("sed: can't read " + file + ": " + (isDir(abs) ? "Is a directory" : "No such file or directory"))];
-    const result = src.map((ln) => (flags.includes("g") ? ln.split(from).join(to) : ln.replace(from, () => to)));
+    const result = src.map((ln) => (mods.includes("g") ? ln.split(from).join(to) : ln.replace(from, () => to)));
     if (!inPlace) return result.map((ln) => L(ln));
     if (!isSite(abs)) return [bad("sed: couldn't edit " + file + ": this demo only lets you change the site config")];
     const changed = result.some((ln, i) => ln !== s.lines[i]);
@@ -501,7 +501,9 @@ if (typeof document !== "undefined") (function () {
     const brag = $("#lab-brag");
     const bragMsg = $("#lab-brag-msg");
     const scene = $("#scene");
-    let hist = []; let hi = 0; let editing = false; let started = 0; let tick = null; let hintN = 0; let elapsed = 0;
+    const desk = scene.closest(".desk");
+    const queueSt = $(".queue-list .now .q-st");
+    let scrollQueued = false; let hist = []; let hi = 0; let editing = false; let started = 0; let tick = null; let hintN = 0; let elapsed = 0;
 
     const line = (segs, extra) => {
       const d = document.createElement("div");
@@ -517,14 +519,15 @@ if (typeof document !== "undefined") (function () {
     const print = (lines) => {
       lines.forEach((l) => line(l));
       while (out.childElementCount > 240) out.firstElementChild.remove();
-      out.scrollTop = out.scrollHeight;
+      // Scroll in the next frame, so printing never forces a layout on its own.
+      if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(() => { scrollQueued = false; out.scrollTop = out.scrollHeight; }); }
     };
     const intro = () => {
       out.textContent = "";
       print([
-        [["Ticket #1042: “Our website is down after the reboot.”", "ok"]],
+        [["TKT-2317: “Our website is down after the reboot.”", "ok"]],
         [["You're logged in to web01 as admin. Type a command, or tap one below.", "dim"]],
-        [["New to this? Type help.", "dim"]]
+        [["The commands this server knows are listed under help.", "dim"]]
       ]);
     };
     const setPrompt = () => { promptEl.textContent = editing ? "line 12 ›" : lab.prompt(); };
@@ -550,7 +553,10 @@ if (typeof document !== "undefined") (function () {
     const solved = () => {
       stopTimer();
       scene.classList.add("solved");
-      winTime.textContent = "Fixed in " + fmtTime(elapsed) + " · +120 XP";
+      if (desk) desk.classList.add("done");
+      if (queueSt) queueSt.lastChild.textContent = "Resolved";
+      document.dispatchEvent(new CustomEvent("ciphercamp:ticket", { detail: { closed: true, xp: 120 } }));
+      winTime.textContent = "Closed in " + fmtTime(elapsed) + " · +120 XP";
       bragMsg.textContent = "";
       win.hidden = false;
     };
@@ -573,6 +579,9 @@ if (typeof document !== "undefined") (function () {
       lab.reset(); clearInterval(tick); tick = null; started = 0; elapsed = 0; hintN = 0; hist = []; hi = 0;
       showTime(); hintBox.hidden = true; hintBox.textContent = ""; hintBtn.textContent = "Hint";
       win.hidden = true; scene.classList.remove("solved");
+      if (desk) desk.classList.remove("done");
+      if (queueSt) queueSt.lastChild.textContent = "Open · now";
+      document.dispatchEvent(new CustomEvent("ciphercamp:ticket", { detail: { closed: false } }));
       setEditing(false, ""); intro();
     };
 
@@ -625,7 +634,7 @@ if (typeof document !== "undefined") (function () {
     resetBtn.addEventListener("click", reset);
     out.addEventListener("click", () => { if (!window.getSelection || !String(window.getSelection())) input.focus({ preventScroll: true }); });
     brag.addEventListener("click", () => {
-      const text = "I fixed a broken web server in " + fmtTime(elapsed) + " on ciphercamp.com";
+      const text = "I closed TKT-2317 (website down) in " + fmtTime(elapsed) + " on ciphercamp.com";
       const done = () => { bragMsg.textContent = "Copied: " + text; };
       const fallback = () => {
         const ta = document.createElement("textarea");
@@ -641,7 +650,7 @@ if (typeof document !== "undefined") (function () {
     intro(); setPrompt(); showTime();
   })();
 
-  /* ---------- Labs: diagnose / reveal ---------- */
+  /* ---------- Sample tickets: diagnose / reveal ---------- */
   $$(".diagnose").forEach((btn) => {
     const ans = document.getElementById(btn.getAttribute("aria-controls"));
     const card = btn.closest(".lab");
@@ -659,31 +668,31 @@ if (typeof document !== "undefined") (function () {
     });
   });
 
-  /* ---------- Live office network ---------- */
+  /* ---------- Hero: live office network ---------- */
   (function office() {
     const svg = $("#office");
     if (!svg) return;
     const DEVICES = {
-      firewall: { name: "Firewall", module: "Networking", lab: "“The payroll app stopped loading”: a new rule blocks the port it needs.", tickets: ["Payroll app blocked by a new rule", "VPN users can't reach the file server"] },
-      switch: { name: "Switch", module: "Networking", lab: "“Half the office lost the network”: a port is in the wrong VLAN after a cable move.", tickets: ["Second floor lost the network", "One port keeps flapping up and down"] },
-      dns: { name: "DNS server", module: "Networking", lab: "“intranet.corp doesn't open”: a typo in the zone file and the wrong resolver.", tickets: ["intranet.corp doesn't resolve", "New printer name not found"] },
-      web: { name: "Web server", module: "How websites work", lab: "“Our website is down after the reboot”: nginx won't start. You can try it in the hero above.", tickets: ["Website down after the reboot", "Certificate expired on the site"] },
-      files: { name: "File server", module: "Windows and AD", lab: "“Finance can't open their share”: the share permissions and the group don't match.", tickets: ["Finance share says access denied", "Disk on the file server is full"] },
-      dc: { name: "Domain controller", module: "Windows and AD", lab: "“A user is locked out every morning”: an old phone keeps trying a stale password.", tickets: ["User locked out after password change", "New laptop can't join the domain"] },
-      laptop1: { name: "Laptop (Sales)", module: "Networking", lab: "“Wi-Fi connected, no internet”: the laptop got a 169.254 address because DHCP ran out.", tickets: ["Laptop gets a 169.254 address", "Wi-Fi connected, no internet"] },
-      laptop2: { name: "Laptop (HR)", module: "Windows and AD", lab: "“Group Policy isn't applying”: the laptop is in the wrong OU.", tickets: ["Mapped drive missing after login", "Group Policy isn't applying"] },
-      laptop3: { name: "Laptop (Dev)", module: "Linux", lab: "“Can't SSH into the build server”: wrong permissions on ~/.ssh and a missing AllowUsers entry.", tickets: ["Can't SSH into the build server", "Script fails with permission denied"] }
+      firewall: { tkt: "TKT-2301", name: "Firewall", module: "Networking", lab: "“The payroll app stopped loading”: a new rule blocks the port it needs.", tickets: ["Payroll app blocked by a new rule", "VPN users can't reach the file server"] },
+      switch: { tkt: "TKT-2304", name: "Switch", module: "Networking", lab: "“Half the office lost the network”: a port is in the wrong VLAN after a cable move.", tickets: ["Second floor lost the network", "One port keeps flapping up and down"] },
+      dns: { tkt: "TKT-2318", name: "DNS server", module: "Networking", lab: "“intranet.corp doesn't open”: a typo in the zone file and the wrong resolver.", tickets: ["intranet.corp doesn't resolve", "New printer name not found"] },
+      web: { tkt: "TKT-2317", name: "Web server", module: "How websites work", lab: "“Our website is down after the reboot”: nginx won't start. Take this ticket in the next section.", tickets: ["Website down after the reboot", "Certificate expired on the site"] },
+      files: { tkt: "TKT-2309", name: "File server", module: "Windows and AD", lab: "“Finance can't open their share”: the share permissions and the group don't match.", tickets: ["Finance share says access denied", "Disk on the file server is full"] },
+      dc: { tkt: "TKT-2311", name: "Domain controller", module: "Windows and AD", lab: "“A user is locked out every morning”: an old phone keeps trying a stale password.", tickets: ["User locked out after password change", "New laptop can't join the domain"] },
+      laptop1: { tkt: "TKT-2313", name: "Laptop (Sales)", module: "Networking", lab: "“Wi-Fi connected, no internet”: the laptop got a 169.254 address because DHCP ran out.", tickets: ["Laptop gets a 169.254 address", "Wi-Fi connected, no internet"] },
+      laptop2: { tkt: "TKT-2314", name: "Laptop (HR)", module: "Windows and AD", lab: "“Group Policy isn't applying”: the laptop is in the wrong OU.", tickets: ["Mapped drive missing after login", "Group Policy isn't applying"] },
+      laptop3: { tkt: "TKT-2319", name: "Laptop (Dev)", module: "Linux", lab: "“Can't SSH into the build server”: wrong permissions on ~/.ssh and a missing AllowUsers entry.", tickets: ["Can't SSH into the build server", "Script fails with permission denied"] }
     };
-    const panelName = $("#dev-name"); const panelModule = $("#dev-module"); const panelLab = $("#dev-lab");
+    const panelName = $("#dev-name"); const panelModule = $("#dev-module"); const panelLab = $("#dev-lab"); const panelTkt = $("#dev-tkt");
     const feed = $("#feed"); const pauseBtn = $("#net-pause");
     const nodes = $$(".dev", svg);
-    let tmr = null; let running = false; let userPaused = false; let n = 2040;
+    let tmr = null; let running = false; let userPaused = false; let n = 2400;
     const devChips = $$(".dev-chips button");
     const select = (node) => {
       nodes.forEach((x) => x.setAttribute("aria-pressed", String(x === node)));
       devChips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dev === node.dataset.dev)));
       const d = DEVICES[node.dataset.dev];
-      panelName.textContent = d.name; panelModule.textContent = "Module: " + d.module; panelLab.textContent = d.lab;
+      panelTkt.textContent = d.tkt; panelName.textContent = d.name; panelModule.textContent = "Module: " + d.module; panelLab.textContent = d.lab;
     };
     nodes.forEach((node) => {
       node.addEventListener("click", () => select(node));
@@ -702,7 +711,7 @@ if (typeof document !== "undefined") (function () {
       const node = free[Math.floor(Math.random() * free.length)];
       const d = DEVICES[node.dataset.dev];
       const ticket = d.tickets[Math.floor(Math.random() * d.tickets.length)];
-      const id = "#" + (++n);
+      const id = "TKT-" + (++n);
       const xp = 60 + 20 * Math.floor(Math.random() * 5);
       node.classList.add("down");
       const li = addFeed(id + " " + d.name + ": " + ticket, "open");
@@ -713,8 +722,8 @@ if (typeof document !== "undefined") (function () {
         setTimeout(() => node.classList.remove("fixed"), 1400);
       }, 2600);
     };
-    const play = () => { if (running || userPaused || reduced.matches) return; running = true; svg.unpauseAnimations && svg.unpauseAnimations(); cycle(); tmr = setInterval(cycle, 3600); };
-    const stop = () => { running = false; clearInterval(tmr); tmr = null; svg.pauseAnimations && svg.pauseAnimations(); };
+    const play = () => { if (running || userPaused || reduced.matches) return; running = true; svg.classList.add("playing"); svg.unpauseAnimations && svg.unpauseAnimations(); cycle(); tmr = setInterval(cycle, 3600); };
+    const stop = () => { running = false; svg.classList.remove("playing"); clearInterval(tmr); tmr = null; svg.pauseAnimations && svg.pauseAnimations(); };
     if (svg.pauseAnimations) svg.pauseAnimations();
     if (reduced.matches) { pauseBtn.hidden = true; } else {
       pauseBtn.addEventListener("click", () => {
@@ -723,9 +732,28 @@ if (typeof document !== "undefined") (function () {
         pauseBtn.lastChild.textContent = userPaused ? " Play" : " Pause";
         if (userPaused) stop(); else play();
       });
-      whileVisible(svg, play, stop);
+      // The map is the hero, so start it only after the page has loaded and settled.
+      const begin = () => setTimeout(() => whileVisible(svg, play, stop), 1500);
+      if (document.readyState === "complete") begin(); else window.addEventListener("load", begin, { once: true });
     }
-    select(nodes.find((x) => x.dataset.dev === "web"));
+    // The web server starts down: that's TKT-2317, worked in "Take a ticket". Closing it there fixes it here.
+    const web = nodes.find((x) => x.dataset.dev === "web");
+    addFeed("TKT-2400 DNS server: fixed · +80 XP", "done");
+    let webLi = addFeed("TKT-2317 Web server: Website down after the reboot", "open");
+    web.classList.add("down");
+    document.addEventListener("ciphercamp:ticket", (e) => {
+      if (e.detail.closed) {
+        web.classList.remove("down"); web.classList.add("fixed");
+        const xpEl = $(".xp", web); if (xpEl) xpEl.textContent = "+" + e.detail.xp + " XP";
+        setTimeout(() => web.classList.remove("fixed"), 1400);
+        if (!webLi.isConnected) webLi = addFeed("", "done");
+        webLi.className = "done"; webLi.textContent = "TKT-2317 Web server: fixed by you · +" + e.detail.xp + " XP";
+      } else if (!web.classList.contains("down")) {
+        web.classList.add("down");
+        webLi = addFeed("TKT-2317 Web server: Website down after the reboot", "open");
+      }
+    });
+    select(web);
   })();
 
   /* ---------- Loop: clickable steps with mini-UIs ---------- */
@@ -840,7 +868,7 @@ if (typeof document !== "undefined") (function () {
         summary: "Spot what's wrong before it gets worse: alerts, logs, identities and hardening.",
         modules: ["Linux", "Networking", "Windows and AD", "Cybersecurity path (after launch)"],
         tickets: ["Hundreds of failed SSH logins from one address", "A user was added to Domain Admins overnight", "A server is talking to an unknown address"],
-        skills: ["Reading logs", "Firewall rules", "Active Directory and identity", "Hardening SSH", "Triage and incident response basics"] },
+        skills: ["Reading logs", "Firewall rules", "Active Directory and identity", "Hardening SSH", "Alert triage and response basics"] },
       { id: "cloud", name: "Cloud engineer", path: "Cloud",
         summary: "Run the same systems on cloud platforms, built with code instead of clicks.",
         modules: ["Linux", "Networking", "How websites work", "Cloud path (after launch)"],
@@ -855,7 +883,7 @@ if (typeof document !== "undefined") (function () {
     const tabs = $$('[role="tab"]', list);
     const panel = $("#role-panel");
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-    const render = (r, tab) => {
+    const render = (r, tab, animate) => {
       panel.textContent = "";
       panel.setAttribute("aria-labelledby", tab.id);
       panel.appendChild(el("h3", "", r.name));
@@ -879,12 +907,12 @@ if (typeof document !== "undefined") (function () {
       const arr = el("span", "arrow", "→"); arr.setAttribute("aria-hidden", "true"); cta.appendChild(arr);
       cta.addEventListener("click", () => { const p = $("#path"); if (p) p.value = r.path; });
       panel.appendChild(cta);
-      if (!reduced.matches) { panel.classList.remove("panel-in"); void panel.offsetWidth; panel.classList.add("panel-in"); }
+      if (animate && !reduced.matches) { panel.classList.remove("panel-in"); void panel.offsetWidth; panel.classList.add("panel-in"); }
     };
     const select = (i, focus, updateHash) => {
       tabs.forEach((t, k) => { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
       if (focus) tabs[i].focus();
-      render(ROLES[i], tabs[i]);
+      render(ROLES[i], tabs[i], updateHash);
       if (updateHash && history.replaceState) history.replaceState(null, "", "#role-" + ROLES[i].id);
     };
     tabs.forEach((t, i) => {
