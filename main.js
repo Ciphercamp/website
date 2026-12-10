@@ -387,24 +387,27 @@ if (typeof document !== "undefined") (function () {
   const fmtTime = (sec) => (sec >= 60 ? Math.floor(sec / 60) + "m " + String(sec % 60).padStart(2, "0") + "s" : sec + "s");
 
   /* ---------- Theme toggle ---------- */
+  // The inline script in <head> sets data-theme before first paint. With no saved choice the theme
+  // follows the system setting; a click saves the choice, and it wins from then on.
   const themeBtn = $(".theme-toggle");
   const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
   const currentTheme = () => root.getAttribute("data-theme") || (darkQuery.matches ? "dark" : "light");
-  const labelTheme = () => {
-    const next = currentTheme() === "dark" ? "light" : "dark";
+  const savedTheme = () => { try { const t = localStorage.getItem("theme"); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } };
+  const applyTheme = (t) => {
+    root.setAttribute("data-theme", t);
+    $$('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", t === "dark" ? "#121214" : "#FFFFFF"));
+    if (!themeBtn) return;
+    const next = t === "dark" ? "light" : "dark";
     themeBtn.setAttribute("aria-label", "Switch to " + next + " theme");
     themeBtn.title = "Switch to " + next + " theme";
   };
-  if (themeBtn) {
-    labelTheme();
-    themeBtn.addEventListener("click", () => {
-      const next = currentTheme() === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("theme", next); } catch (e) { /* storage unavailable: theme lasts this visit */ }
-      labelTheme();
-    });
-    darkQuery.addEventListener("change", labelTheme);
-  }
+  applyTheme(currentTheme());
+  if (themeBtn) themeBtn.addEventListener("click", () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", next); } catch (e) { /* storage unavailable: theme lasts this visit */ }
+    applyTheme(next);
+  });
+  darkQuery.addEventListener("change", (e) => { if (!savedTheme()) applyTheme(e.matches ? "dark" : "light"); });
 
   /* ---------- Mobile menu ---------- */
   const nav = $("#nav");

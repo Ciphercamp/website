@@ -6,7 +6,7 @@
 <title>CipherCamp: The whole office is broken. Fix it.</title>
 <meta name="description" content="Train for real IT jobs in India: work the ticket queue, bring the network back and survive the on-call shift, on real servers, networks and Windows domains we break on purpose. Join the waitlist.">
 <link rel="canonical" href="https://ciphercamp.com/">
-<meta name="theme-color" content="#1C1C1E" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 
 <meta property="og:type" content="website">
@@ -27,15 +27,18 @@
 <meta name="twitter:image:alt" content="CipherCamp: The whole office is broken. Fix it.">
 
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
 <script>
-  // Runs before paint: mark JS as available and apply a saved theme choice.
+  // Runs before first paint: mark JS as available and set the theme (saved choice, else the system setting),
+  // so the page never flashes the wrong theme.
   (function () {
-    var d = document.documentElement;
+    var d = document.documentElement, t = null;
     d.classList.remove("no-js"); d.classList.add("js");
-    try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") d.setAttribute("data-theme", t); } catch (e) {}
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.setAttribute("data-theme", t);
   })();
 </script>
+<link rel="stylesheet" href="styles.css">
 <script src="main.js" defer></script>
 <script type="application/ld+json">
 {
@@ -193,7 +196,6 @@
 
 <section class="band desk-band" id="take-a-ticket" aria-labelledby="take-title">
   <div class="wrap">
-    <p class="eyebrow">Practice ticket</p>
     <h2 id="take-title">Take a ticket</h2>
     <p class="lede">TKT-2317 just landed in your queue. Work it in the terminal below. When the site is back, the checker closes the ticket.</p>
 
@@ -270,7 +272,6 @@
 
 <section class="band zone" id="tickets" aria-labelledby="tickets-title">
   <div class="wrap">
-    <p class="eyebrow reveal">Sample tickets</p>
     <h2 id="tickets-title" class="reveal">Tickets you'll see in your first IT job</h2>
     <p class="lede reveal">Every ticket starts like a day at work: something is down, someone is waiting, and you have a terminal. Here are a few from the first modules. Try to work out the cause before you open it.</p>
     <div class="grid3">
@@ -313,7 +314,6 @@
 
 <section class="band" id="how" aria-labelledby="how-title">
   <div class="wrap">
-    <p class="eyebrow reveal">How it works</p>
     <h2 id="how-title" class="reveal">From first lesson to first on-call shift</h2>
     <p class="lede reveal">Every module runs the same four steps. Short theory, then the queue. You move on when you can keep things running under pressure.</p>
     <ol class="loop reveal" id="loop">
@@ -376,7 +376,6 @@
 
 <section class="band zone" id="paths" aria-labelledby="paths-title">
   <div class="wrap">
-    <p class="eyebrow reveal">Paths</p>
     <h2 id="paths-title" class="reveal">Start with the IT foundation</h2>
     <p class="lede reveal">Everyone builds the same base first: the systems every IT, DevOps and security job expects you to keep running.</p>
     <ul class="track">
@@ -387,10 +386,10 @@
     </ul>
     <h3 class="then reveal">Then pick where you want to go</h3>
     <ul class="paths">
-      <li class="path spot reveal"><span class="soon">Coming after launch</span><h3>DevOps</h3><p>Docker, CI/CD, Kubernetes, monitoring</p><button class="pick" type="button" data-path="DevOps">I want this <span aria-hidden="true">→</span><span class="visually-hidden"> (DevOps)</span></button></li>
-      <li class="path spot reveal"><span class="soon">Coming after launch</span><h3>Cybersecurity</h3><p>Defend systems, IAM, alert triage and response</p><button class="pick" type="button" data-path="Cybersecurity">I want this <span aria-hidden="true">→</span><span class="visually-hidden"> (Cybersecurity)</span></button></li>
-      <li class="path spot reveal"><span class="soon">Coming after launch</span><h3>AI</h3><p>Deploy and fix AI systems: model serving, agents, RAG and AI security</p><button class="pick" type="button" data-path="AI">I want this <span aria-hidden="true">→</span><span class="visually-hidden"> (AI)</span></button></li>
-      <li class="path spot reveal"><span class="soon">Coming after launch</span><h3>Cloud</h3><p>AWS and Azure sandboxes, infrastructure as code</p><button class="pick" type="button" data-path="Cloud">I want this <span aria-hidden="true">→</span><span class="visually-hidden"> (Cloud)</span></button></li>
+      <li class="path spot reveal"><span class="soon">After launch</span><h3>DevOps</h3><p>Docker, CI/CD, Kubernetes, monitoring</p><button class="pick" type="button" data-path="DevOps">I want this <span aria-hidden="true">→</span><span class="visually-hidden"> (DevOps)</span></button></li>
+      <li class="path spot reveal"><span class="soon">After launch</span><h3>Cybersecurity</h3><p>Defend systems, IAM, alert triage and response</p><button class="pick" type="button" data-path="Cybersecurity">I want this <span aria-hidden="true">→</span><span class="visually-hidden"> (Cybersecurity)</span></button></li>
+      <li class="path spot reveal"><span class="soon">After launch</span><h3>AI</h3><p>Deploy and fix AI systems: model serving, agents, RAG and AI security</p><button class="pick" type="button" data-path="AI">I want this <span aria-hidden="true">→</span><span class="visually-hidden"> (AI)</span></button></li>
+      <li class="path spot reveal"><span class="soon">After launch</span><h3>Cloud</h3><p>AWS and Azure sandboxes, infrastructure as code</p><button class="pick" type="button" data-path="Cloud">I want this <span aria-hidden="true">→</span><span class="visually-hidden"> (Cloud)</span></button></li>
     </ul>
     <p class="lede paths-note reveal">Advanced paths open after launch. Tell us which one you want first when you join the waitlist.</p>
   </div>
@@ -398,7 +397,6 @@
 
 <section class="band" id="roles" aria-labelledby="roles-title">
   <div class="wrap">
-    <p class="eyebrow reveal">Career goals</p>
     <h2 id="roles-title" class="reveal">Which job do you want?</h2>
     <p class="lede reveal">Pick a role to see the modules on the way, the tickets you'll close, and the skills you'll bring to your first shift.</p>
     <div class="picker reveal">
@@ -435,7 +433,6 @@
 
 <section class="band" id="compare" aria-labelledby="cmp-title">
   <div class="wrap">
-    <p class="eyebrow reveal">Why the queue</p>
     <h2 id="cmp-title" class="reveal">Tutorials vs the ticket queue</h2>
     <div class="seg reveal" role="group" aria-label="Compare CipherCamp with">
       <button type="button" data-cmp="video" aria-pressed="true">vs video courses</button>
@@ -461,7 +458,6 @@
 
 <section class="band zone" id="about" aria-labelledby="who-title">
   <div class="wrap">
-    <p class="eyebrow reveal">Audience</p>
     <h2 id="who-title" class="reveal">Who it's for</h2>
     <div class="who">
       <article class="reveal">
@@ -479,7 +475,6 @@
     </div>
 
     <div class="builders">
-      <p class="eyebrow reveal">The team</p>
       <h2 class="reveal">Who's building it</h2>
       <p class="lede reveal">We work in IT security and study computer science, and we're building the practice we wish we'd had as freshers.</p>
       <div class="founders">
@@ -494,7 +489,6 @@
 <section class="band join" id="waitlist" aria-labelledby="join-title">
   <div class="wrap">
     <div>
-      <p class="eyebrow">Waitlist</p>
       <h2 id="join-title">Get on the first shift</h2>
       <p class="lede">Join the waitlist for the beta. We'll email you when your first ticket is ready, and nothing else.</p>
       <div class="faq">
