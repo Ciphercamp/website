@@ -2,7 +2,12 @@
 //   action = https://docs.google.com/forms/d/e/<FORM_ID>/formResponse
 //   email / role / path = that question's "entry.NNNNNNNNN" name
 // While `action` is empty, the form shows a "signups open soon" note instead of sending.
-const FORM = { action: "", email: "", role: "", path: "" };
+const FORM = {
+  action: "https://docs.google.com/forms/d/e/1FAIpQLScka8X4ORg8p7RArruHqjlv1XH4sEMAx8cv9z9BlXXwmfWjrA/formResponse",
+  email: "entry.190465731",
+  role: "entry.661800213",
+  path: "entry.1251449630"
+};
 
 /* =====================================================================
    Mini-lab engine (pure logic, no DOM). Ticket TKT-2317:
